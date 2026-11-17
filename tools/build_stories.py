@@ -104,9 +104,57 @@ STORIES = [
         "card_figure": ("5", "Factories visited in four days"),
         "figures": [],
     },
+    {
+        "slug": "vehicle-inspection-camera",
+        "client": "Automotive AI startup",
+        "short": "Vehicle inspection camera",
+        "menu": "Vehicle inspection camera",
+        "client_url": None,
+        "product": "Head-mounted camera",
+        "where": "China",
+        "published": "2026-11-17",
+        "title": "Finding the right camera for an AI vehicle-inspection system",
+        "sub": "The startup had searched for months. We identified a suitable camera in about a week.",
+        "description": "How BOM Bridge Group found a head-mounted camera in China for a startup building an AI-assisted "
+                       "vehicle-inspection system for car dealerships, tested samples and negotiated the price, in about "
+                       "a week after months of searching.",
+        "services": "Hardware search in China · Sample testing · Reference checks · Price negotiation",
+        "body": [
+            "A startup building an AI-assisted vehicle-inspection system for car dealerships had been searching for the "
+            "right camera for months before it came to us. Mechanics would wear the camera while working and the footage "
+            "would be sent to the startup’s own AI system, so that vehicle owners could review the findings and approve "
+            "the recommended repairs remotely.",
+            "Finding suitable hardware had proved difficult, as the camera needed to be lightweight, offer enough battery "
+            "life, capture detailed footage and support live streaming. Our search in China led us, in about a week, to a "
+            "head-mounted camera already used in automotive insurance inspections. We bought samples and verified 4K video "
+            "capture, live streaming and approximately five hours of battery life, and we also confirmed that insurance "
+            "companies already use the camera and negotiated the price with the supplier.",
+            "Crucially, the camera came with source code and a software development kit, which gave the startup a "
+            "practical basis for customising it and integrating it with its own AI software. The result was a tested "
+            "hardware recommendation and a clearer starting point for the next stage of development.",
+        ],
+        "stats": [
+            ("~1 week", "To find a suitable camera, after the startup had searched for months"),
+            ("4K", "Video capture, verified on the samples we bought"),
+            ("Live", "Streaming, tested on the same samples"),
+            ("~5 hours", "Of battery life, also verified"),
+            ("SDK", "Source code and software development kit included"),
+        ],
+        "person": None,
+        "quote": None,
+        "footnote": None,
+        "cta": ("Is your team struggling to find hardware for a specific application?",
+                "Talk to us about finding, testing and negotiating it on the ground in China."),
+        "card_figure": ("~1 week", "To find a suitable camera, after months of searching"),
+        "figures": [],
+    },
 ]
 
 E = html.escape
+
+# Same text as the homepage section 06 sub line in index.html (hand-edited, keep the two the same).
+SUB = ("An AI education device rebuilt from a troubled prototype, a smartphone sourced across Guangdong in four days, "
+       "and a camera for AI vehicle inspections found in about a week.")
 
 
 def head(title, description, canonical, depth, extra_ld):
@@ -222,12 +270,17 @@ def footer(depth):
 """
 
 
-def cta(depth):
+DEFAULT_CTA = ("Planning a hardware project in China?",
+               "Talk to us about finding and evaluating the right manufacturing partner.")
+
+
+def cta(depth, text=DEFAULT_CTA):
     root = "../" * depth
+    heading, line = text
     return f"""    <div class="callout story-cta">
       <div>
-        <h3>Planning a hardware project in China?</h3>
-        <p>Talk to us about finding and evaluating the right manufacturing partner.</p>
+        <h3>{E(heading)}</h3>
+        <p>{E(line)}</p>
       </div>
       <a class="btn btn--on-dark" href="{root}#connect">Get your 48-hour benchmark</a>
     </div>
@@ -255,7 +308,7 @@ def build_story(s):
     url = f"{SITE}/success-stories/{s['slug']}/"
     article = {
         "@context": "https://schema.org", "@type": "Article", "headline": s["title"], "description": s["description"],
-        "datePublished": PUBLISHED, "dateModified": PUBLISHED, "author": org(), "publisher": org(),
+        "datePublished": s.get("published", PUBLISHED), "dateModified": s.get("published", PUBLISHED), "author": org(), "publisher": org(),
         "mainEntityOfPage": url, "image": f"{SITE}/assets/og/og-image.png",
     }
     if s["client_url"]:
@@ -334,7 +387,7 @@ def build_story(s):
       </aside>
     </div>{quote}{footnote}
     <hr class="rule">
-{cta(depth)}  </div>
+{cta(depth, s.get("cta", DEFAULT_CTA))}  </div>
 </article>
 </main>
 """
@@ -350,7 +403,8 @@ def build_index():
     root = "../" * depth
     url = f"{SITE}/success-stories/"
     title = "Success stories | BOM Bridge Group"
-    description = "Hardware projects BOM Bridge Group has helped make in China, from a troubled prototype to a smartphone sourced across Guangdong."
+    description = ("Hardware projects BOM Bridge Group has helped make in China, from a troubled prototype to a "
+                   "smartphone sourced across Guangdong and a camera for AI vehicle inspections.")
     coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Success stories", "url": url,
             "description": description, "publisher": org(),
             "mainEntity": {"@type": "ItemList", "itemListElement": [
@@ -365,7 +419,7 @@ def build_index():
   <div class="wrap">
     <p class="eyebrow">Success Stories</p>
     <h1>Hardware we have helped make in China</h1>
-    <p class="section-sub">An AI education device rebuilt from a troubled prototype, and a smartphone sourced across Guangdong in four days.</p>
+    <p class="section-sub">{SUB}</p>
     <hr class="rule">
     <div class="story-cards">
 {cards}
@@ -383,8 +437,10 @@ def build_index():
 
 
 def build_sitemap():
-    urls = [f"{SITE}/", f"{SITE}/success-stories/"] + [f"{SITE}/success-stories/{s['slug']}/" for s in STORIES]
-    body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{PUBLISHED}</lastmod></url>" for u in urls)
+    latest = max(s.get("published", PUBLISHED) for s in STORIES)
+    urls = [(f"{SITE}/", latest), (f"{SITE}/success-stories/", latest)] + [
+        (f"{SITE}/success-stories/{s['slug']}/", s.get("published", PUBLISHED)) for s in STORIES]
+    body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n',
         encoding="utf-8")
