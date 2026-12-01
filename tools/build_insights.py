@@ -1,0 +1,498 @@
+"""Builds the Insights pages from the article data files in _insights/, and rebuilds everything that depends on
+whether any article exists: the Success stories pages (their menu), the menu link in index.html, robots.txt and
+llms.txt.
+
+Run from the repo root:  python tools/build_insights.py      (Python 3.11+, standard library only)
+It also runs tools/build_stories.py, so this one command rebuilds every generated page.
+
+Writes:   insights/index.html, insights/<slug>/index.html, insights/sitemap.xml, llms.txt, robots.txt,
+          the success-stories pages, and the region between <!-- insights-nav --> and <!-- /insights-nav -->
+          in index.html.
+Removes:  insights/<slug>/ and assets/insights/<slug>/ for every slug that no longer has a data file (take-down);
+          with no data files at all, the whole insights/ folder, the menu link and the robots.txt line go too.
+Nothing is written when any data file is invalid: the errors are listed and the run stops.
+
+To look at the layout with the sample article without publishing it:
+    python tools/preview_insights.py
+(it copies the site to a temporary folder, puts tools/fixtures/*.json in that copy's _insights/ and builds there).
+
+ACCEPTED DATA FILE: _insights/<slug>.json, UTF-8, one article per file, the file name must be the slug.
+Every text value is plain text (it is HTML-escaped on the page); no HTML or Markdown is interpreted.
+{
+  "slug": "lower-case-words-with-hyphens",      # [a-z0-9-], at most 70 characters, same as the file name
+  "kind": "article" | "guide" | "faq",
+  "title": "...",                               # h1, card title, JSON-LD headline (up to 200)
+  "short": "...",                               # optional: breadcrumb label (defaults to the title)
+  "seo_title": "...",                           # <title> and og:title (up to 120)
+  "description": "...",                         # meta description and the sub line under the h1 (up to 320)
+  "excerpt": "...",                             # text on the index card (up to 800)
+  "reading_minutes": 6,                         # integer 1 to 90
+  "date_published": "YYYY-MM-DD",
+  "date_modified": "YYYY-MM-DD",                # not earlier than date_published
+  "author": "BOM Bridge Group",
+  "author_title": null,                         # or a job title: the author is then a Person in the JSON-LD
+  "target_query": "...",                        # optional, not shown on the page
+  "content_hash": "<hex>",                      # 8 to 128 hex characters, written to <meta name="content-hash">
+  "card": {"file": "card.png", "alt": "...", "width": 1200, "height": 1200} | null,
+                                                # the image sits at assets/insights/<slug>/<file> (the publisher
+                                                # puts it there; this script only links to it)
+  "blocks": [                                   # same block format as the content system (lib/insights-content.ts)
+    {"type": "h2", "id": "optional-anchor", "content": [{"text": "Heading"}]},
+    {"type": "h3", "content": [{"text": "Sub heading"}]},
+    {"type": "p",  "content": [{"text": "Plain text, "}, {"text": "a link", "href": "https://example.com/"}, {"text": "."}]},
+    {"type": "ul", "items": [[{"text": "First point"}], [{"text": "Second point"}]]},   # lists: an extension,
+    {"type": "ol", "items": [[{"text": "Step one"}], [{"text": "Step two"}]]}           # each item is inline content
+  ],
+  "faq": [{"q": "...", "a": "..."}] | null,     # shown as "Common questions" unless an h2 already holds them
+  "sources_line": "Sources: ..., consulted November 2026."   # optional
+}
+Links (href) render only when they are http(s)://, mailto:, a site path starting with a single / or an in-page #
+anchor (the content system's safeHref); any other href is shown as plain text. Links to other sites open in a new
+tab with rel="noopener".
+"""
+import sys
+
+sys.dont_write_bytecode = True  # keep tools/__pycache__ out of the repo
+
+import json
+import re
+import shutil
+from datetime import date
+
+import build_stories
+from site_common import DEFAULT_CTA, E, OG_IMAGE, ROOT, SITE, cta, footer, head, header, org, write_robots
+
+DATA = ROOT / "_insights"
+OUT = ROOT / "insights"
+ASSETS = ROOT / "assets" / "insights"
+
+KINDS = ("article", "guide", "faq")
+BLOCK_TYPES = ("p", "h2", "h3", "ul", "ol")
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
+HASH_RE = re.compile(r"^[0-9a-f]{8,128}$")
+FILE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,120}$", re.I)
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December")
+# h2 texts that mean the blocks already hold the questions, so the faq list is not shown a second time
+FAQ_HEADINGS = {"common questions", "questions", "frequently asked questions", "faq", "faqs"}
+INDEX_SUB = "Practical guides to sourcing and manufacturing hardware in China."
+INDEX_DESCRIPTION = "Practical guides from BOM Bridge Group to sourcing and manufacturing hardware in China."
+
+
+# ---------- Reading and checking the data ----------
+
+def safe_href(href):
+    """Port of safeHref in the content system (lib/content/links.ts)."""
+    if not isinstance(href, str) or not href:
+        return None
+    h = href.strip()
+    if "\\" in h:
+        return None
+    if re.match(r"^(https?://|mailto:)", h, re.I) or (h.startswith("/") and not h.startswith("//")) or h.startswith("#"):
+        return h
+    return None
+
+
+def is_text(v, most=100_000):
+    return isinstance(v, str) and v.strip() != "" and len(v) <= most
+
+
+def is_day(v):
+    if not isinstance(v, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", v):
+        return False
+    try:
+        date.fromisoformat(v)
+        return True
+    except ValueError:
+        return False
+
+
+def check_inline(content, at, errors):
+    if not isinstance(content, list) or not content:
+        errors.append(f"{at}: non-empty list of {{text, href?}} required")
+        return
+    for j, c in enumerate(content):
+        if not isinstance(c, dict) or not isinstance(c.get("text"), str):
+            errors.append(f"{at}[{j}].text: string required")
+        elif "href" in c and c["href"] is not None and not isinstance(c["href"], str):
+            errors.append(f"{at}[{j}].href: string required")
+
+
+def check_article(a, name):
+    errors = []
+    if not isinstance(a, dict):
+        return [f"{name}: JSON object required"]
+    slug = a.get("slug")
+    if not (isinstance(slug, str) and SLUG_RE.match(slug) and len(slug) <= 70):
+        errors.append(f"{name}.slug: lower-case words joined by hyphens, at most 70 characters")
+    elif name != f"{slug}.json":
+        errors.append(f"{name}: the file name must be {slug}.json")
+    if a.get("kind") not in KINDS:
+        errors.append(f"{name}.kind: one of {', '.join(KINDS)}")
+    for key, most in (("title", 200), ("seo_title", 120), ("description", 320), ("excerpt", 800), ("author", 200)):
+        if not is_text(a.get(key), most):
+            errors.append(f"{name}.{key}: non-empty text up to {most} characters")
+    for key in ("short", "author_title", "target_query", "sources_line"):
+        if a.get(key) is not None and not is_text(a.get(key), 2000):
+            errors.append(f"{name}.{key}: non-empty text or null")
+    rm = a.get("reading_minutes")
+    if not (isinstance(rm, int) and not isinstance(rm, bool) and 1 <= rm <= 90):
+        errors.append(f"{name}.reading_minutes: whole number 1 to 90")
+    for key in ("date_published", "date_modified"):
+        if not is_day(a.get(key)):
+            errors.append(f"{name}.{key}: YYYY-MM-DD date")
+    if is_day(a.get("date_published")) and is_day(a.get("date_modified")) and a["date_modified"] < a["date_published"]:
+        errors.append(f"{name}.date_modified: earlier than date_published")
+    if not (isinstance(a.get("content_hash"), str) and HASH_RE.match(a["content_hash"])):
+        errors.append(f"{name}.content_hash: 8 to 128 lower-case hex characters")
+    card = a.get("card")
+    if card is not None:
+        if not isinstance(card, dict):
+            errors.append(f"{name}.card: object or null")
+        else:
+            f = card.get("file")
+            if not (isinstance(f, str) and FILE_RE.match(f) and f.lower().endswith(IMAGE_EXT)):
+                errors.append(f"{name}.card.file: a .png, .jpg or .webp file name")
+            if not is_text(card.get("alt"), 500):
+                errors.append(f"{name}.card.alt: non-empty text")
+            for key in ("width", "height"):
+                v = card.get(key)
+                if not (isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 10000):
+                    errors.append(f"{name}.card.{key}: whole number of pixels")
+    blocks = a.get("blocks")
+    if not isinstance(blocks, list) or not blocks:
+        errors.append(f"{name}.blocks: non-empty list required")
+    else:
+        for i, b in enumerate(blocks):
+            at = f"{name}.blocks[{i}]"
+            if not isinstance(b, dict) or b.get("type") not in BLOCK_TYPES:
+                errors.append(f"{at}.type: one of {', '.join(BLOCK_TYPES)}")
+                continue
+            if b.get("id") is not None and not (isinstance(b["id"], str) and ID_RE.match(b["id"])):
+                errors.append(f"{at}.id: lower-case letters, digits and hyphens")
+            if b["type"] in ("ul", "ol"):
+                items = b.get("items")
+                if not isinstance(items, list) or not items:
+                    errors.append(f"{at}.items: non-empty list required")
+                else:
+                    for j, item in enumerate(items):
+                        check_inline(item, f"{at}.items[{j}]", errors)
+            else:
+                check_inline(b.get("content"), f"{at}.content", errors)
+    faq = a.get("faq")
+    if faq is not None:
+        if not isinstance(faq, list):
+            errors.append(f"{name}.faq: list or null")
+        else:
+            for i, f in enumerate(faq):
+                if not (isinstance(f, dict) and is_text(f.get("q"), 500) and is_text(f.get("a"), 5000)):
+                    errors.append(f"{name}.faq[{i}]: {{q, a}} text required")
+    return errors
+
+
+def load_articles():
+    articles, errors = [], []
+    for path in sorted(DATA.glob("*.json")):
+        try:
+            a = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            errors.append(f"{path.name}: not valid JSON ({exc})")
+            continue
+        found = check_article(a, path.name)
+        errors += found
+        if not found:
+            articles.append(a)
+    if errors:
+        sys.exit("Insights not built, fix these first:\n  " + "\n  ".join(errors))
+    # newest first, then by slug, so the order never depends on the file system
+    articles.sort(key=lambda a: a["slug"])
+    articles.sort(key=lambda a: a["date_published"], reverse=True)
+    return articles
+
+
+# ---------- Rendering ----------
+
+def long_date(iso):
+    d = date.fromisoformat(iso)
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def plain(content):
+    return "".join(c["text"] for c in content)
+
+
+def inline(content):
+    out = []
+    for c in content:
+        href = safe_href(c.get("href"))
+        if href is None:
+            out.append(E(c["text"]))
+        elif re.match(r"^https?://", href, re.I) and not re.match(rf"^{re.escape(SITE)}(/|$)", href, re.I):
+            out.append(f'<a href="{E(href)}" rel="noopener" target="_blank">{E(c["text"])}</a>')
+        else:
+            out.append(f'<a href="{E(href)}">{E(c["text"])}</a>')
+    return "".join(out)
+
+
+def anchor(text, used):
+    base = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].strip("-") or "section"
+    name, n = base, 2
+    while name in used:
+        name, n = f"{base}-{n}", n + 1
+    used.add(name)
+    return name
+
+
+def article_url(a):
+    return f"{SITE}/insights/{a['slug']}/"
+
+
+def card_url(a):
+    return f"{SITE}/assets/insights/{a['slug']}/{a['card']['file']}" if a.get("card") else None
+
+
+def faq_shown(a):
+    """The faq list is shown unless the blocks already have a questions heading of their own."""
+    if not a.get("faq"):
+        return False
+    return not any(b["type"] == "h2" and plain(b["content"]).strip().lower().rstrip(":") in FAQ_HEADINGS
+                   for b in a["blocks"])
+
+
+def build_article(a):
+    depth = 2
+    root = "../" * depth
+    url = article_url(a)
+    short = a.get("short") or a["title"]
+    image = card_url(a) or OG_IMAGE
+    if a.get("author_title"):
+        author = {"@type": "Person", "name": a["author"], "jobTitle": a["author_title"], "worksFor": org()}
+    elif a["author"] == "BOM Bridge Group":
+        author = org()
+    else:
+        author = {"@type": "Organization", "name": a["author"]}
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
+           "inLanguage": "en", "mainEntityOfPage": url, "image": image, "author": author, "publisher": org(),
+           "datePublished": a["date_published"], "dateModified": a["date_modified"]}]
+    if a.get("faq"):
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in a["faq"]]})
+    ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Insights", "item": f"{SITE}/insights/"},
+        {"@type": "ListItem", "position": 3, "name": short, "item": url}]})
+
+    used, toc, body = {"common-questions"}, [], []
+    for b in a["blocks"]:
+        t = b["type"]
+        if t == "h2":
+            text = plain(b["content"])
+            hid = b["id"] if b.get("id") and b["id"] not in used else anchor(text, used)
+            used.add(hid)
+            toc.append((hid, text))
+            body.append(f'        <h2 id="{hid}">{inline(b["content"])}</h2>')
+        elif t == "h3":
+            body.append(f"        <h3>{inline(b['content'])}</h3>")
+        elif t == "p":
+            body.append(f"        <p>{inline(b['content'])}</p>")
+        else:
+            items = "\n".join(f"          <li>{inline(item)}</li>" for item in b["items"])
+            body.append(f"        <{t}>\n{items}\n        </{t}>")
+    if faq_shown(a):
+        toc.append(("common-questions", "Common questions"))
+        qs = "\n".join(f"          <h3>{E(f['q'])}</h3>\n          <p>{E(f['a'])}</p>" for f in a["faq"])
+        body.append(f'        <section class="insight-faq" aria-labelledby="common-questions">\n'
+                    f'          <h2 id="common-questions">Common questions</h2>\n{qs}\n        </section>')
+    if a.get("sources_line"):
+        body.append(f'        <p class="footnote insight-sources">{E(a["sources_line"])}</p>')
+
+    toc_html = ""
+    if toc:
+        links = "\n".join(f'          <li><a href="#{hid}">{E(text)}</a></li>' for hid, text in toc)
+        toc_html = f"""
+        <nav class="insight-toc" aria-labelledby="toc-label">
+          <p class="insight-toc-label" id="toc-label">On this page</p>
+          <ul>
+{links}
+          </ul>
+        </nav>"""
+    card_html = ""
+    if a.get("card"):
+        c = a["card"]
+        card_html = (f'\n        <figure class="insight-card"><img src="{root}assets/insights/{a["slug"]}/{E(c["file"])}" '
+                     f'alt="{E(c["alt"])}" width="{c["width"]}" height="{c["height"]}" loading="lazy"></figure>')
+    byline = E(a["author"]) + (f", {E(a['author_title'])}" if a.get("author_title") else "")
+
+    og_size = (a["card"]["width"], a["card"]["height"]) if a.get("card") else (1200, 630)
+    page = head(a["seo_title"], a["description"], url, depth, ld, og_image=image, og_type="article",
+                extra_meta=[("content-hash", a["content_hash"])], og_image_size=og_size)
+    page += header(depth, build_stories.STORIES)
+    page += f"""
+<main id="top">
+<article class="section" data-insight-src="insights:{a['slug']}">
+  <div class="wrap">
+    <p class="eyebrow crumbs"><a href="{root}insights/">Insights</a> / {E(short)}</p>
+    <h1>{E(a['title'])}</h1>
+    <p class="section-sub">{E(a['description'])}</p>
+    <p class="insight-meta"><time datetime="{a['date_published']}">{long_date(a['date_published'])}</time><span aria-hidden="true"> · </span>{a['reading_minutes']} min read<span aria-hidden="true"> · </span>By {byline}</p>
+    <hr class="rule">
+    <div class="insight-grid">
+      <aside class="insight-aside">{toc_html}{card_html}
+      </aside>
+      <div class="story-body insight-body">
+{chr(10).join(body)}
+      </div>
+    </div>
+    <hr class="rule">
+{cta(depth, DEFAULT_CTA)}  </div>
+</article>
+</main>
+"""
+    page += footer(depth)
+    out = OUT / a["slug"] / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
+
+
+def insight_card(a, root):
+    return f"""      <a class="card story-card insight-index-card" href="{root}insights/{a['slug']}/">
+        <p class="case-label"><time datetime="{a['date_published']}">{long_date(a['date_published'])}</time></p>
+        <h3>{E(a['title'])}</h3>
+        <p class="insight-excerpt">{E(a['excerpt'])}</p>
+        <span class="story-read">Read the guide</span>
+      </a>"""
+
+
+def build_index(articles):
+    depth = 1
+    root = "../" * depth
+    url = f"{SITE}/insights/"
+    coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Insights", "url": url,
+            "description": INDEX_DESCRIPTION, "inLanguage": "en", "publisher": org(),
+            "mainEntity": {"@type": "ItemList", "itemListElement": [
+                {"@type": "ListItem", "position": i, "url": article_url(a), "name": a["title"]}
+                for i, a in enumerate(articles, 1)]}}
+    cards = "\n".join(insight_card(a, root) for a in articles)
+    page = head("Insights | BOM Bridge Group", INDEX_DESCRIPTION, url, depth, [coll], og_type="website")
+    page += header(depth, build_stories.STORIES)
+    page += f"""
+<main id="top">
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Insights</p>
+    <h1>Insights</h1>
+    <p class="section-sub">{E(INDEX_SUB)}</p>
+    <hr class="rule">
+    <div class="story-cards">
+{cards}
+    </div>
+    <hr class="rule">
+{cta(depth)}  </div>
+</section>
+</main>
+"""
+    page += footer(depth)
+    out = OUT / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
+
+
+def build_sitemap(articles):
+    urls = [(f"{SITE}/insights/", max(a["date_modified"] for a in articles))] + [
+        (article_url(a), a["date_modified"]) for a in articles]
+    body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
+    (OUT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n',
+        encoding="utf-8")
+
+
+def take_down(articles):
+    """Remove pages and card folders of articles whose data file is gone; with none left, the whole insights/ folder."""
+    keep = {a["slug"] for a in articles}
+    removed = []
+    for base in (OUT, ASSETS):
+        if not base.is_dir():
+            continue
+        for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in keep):
+            shutil.rmtree(d)
+            removed.append(d)
+    if not articles:
+        for f in (OUT / "index.html", OUT / "sitemap.xml"):
+            if f.exists():
+                f.unlink()
+                removed.append(f)
+        for base in (OUT, ASSETS):
+            if base.is_dir() and not any(base.iterdir()):
+                base.rmdir()
+    return removed
+
+
+def set_home_menu(on):
+    """Fill or empty the marked region in the hand-edited index.html."""
+    path = ROOT / "index.html"
+    text = path.read_text(encoding="utf-8")
+    pattern = re.compile(r"<!-- insights-nav -->.*?<!-- /insights-nav -->", re.S)
+    if len(pattern.findall(text)) != 1:
+        sys.exit("index.html: expected exactly one <!-- insights-nav --><!-- /insights-nav --> region")
+    link = '<a class="nav-insights" href="insights/">Insights</a>' if on else ""
+    new = pattern.sub(lambda m: f"<!-- insights-nav -->{link}<!-- /insights-nav -->", text)
+    if new != text:
+        path.write_text(new, encoding="utf-8")
+
+
+def write_llms(articles):
+    """llms.txt, from text already on the site only (index.html, the stories, the articles' own fields)."""
+    lines = [
+        "# BOM Bridge Group",
+        "",
+        "> BOM Bridge Group helps hardware founders benchmark, negotiate and verify manufacturing in China; a 48-hour "
+        "zero-risk cost and lead-time benchmark, success-fee pricing, on-the-ground factory verification.",
+        "",
+        "Contact: hello@bombridgegroup.com",
+        "",
+        "## Home page",
+        "",
+        f"- [The problem]({SITE}/#problem): You are likely running into one of these problems",
+        f"- [How we work]({SITE}/#how): We help you find and make the best deal in China",
+        f"- [The team]({SITE}/#team): The team behind the service",
+        f"- [Network & expansion]({SITE}/#network): Our network in China and our outreach",
+        f"- [Served clients]({SITE}/#clients): The clients our China team already serves",
+        f"- [Success stories]({SITE}/#case): Hardware we have helped make in China",
+        f"- [Connect with us]({SITE}/#connect): A 48-hour zero-risk cost & lead-time benchmark",
+        "",
+        "## Success stories",
+        "",
+        f"- [All success stories]({SITE}/success-stories/)",
+    ]
+    for s in build_stories.STORIES:
+        lines.append(f"- [{s['title']}]({SITE}/success-stories/{s['slug']}/): {s['client']} · {s['product']}")
+    if articles:
+        lines += ["", "## Insights", "", f"- [Insights]({SITE}/insights/): {INDEX_SUB}"]
+        for a in articles:
+            lines.append(f"- [{a['title']}]({article_url(a)}): {a['description']}")
+    (ROOT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    articles = load_articles()  # stops here, writing nothing, when a data file is invalid
+    build_stories.build_all()  # the stories' menu shows or hides the Insights link
+    for d in take_down(articles):
+        print("removed", d.relative_to(ROOT))
+    for a in articles:
+        print("wrote", build_article(a).relative_to(ROOT))
+    if articles:
+        print("wrote", build_index(articles).relative_to(ROOT))
+        build_sitemap(articles)
+        print("wrote insights/sitemap.xml")
+    set_home_menu(bool(articles))
+    write_robots()
+    write_llms(articles)
+    print(f"wrote index.html menu, robots.txt, llms.txt ({len(articles)} article{'s' if len(articles) != 1 else ''})")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,15 +1,18 @@
 """Builds the Success stories pages (success-stories/ and one folder per story) from the STORIES list below.
 
 Run from the repo root:  python tools/build_stories.py
+(python tools/build_insights.py runs this too, and also writes the Insights pages and llms.txt.)
+Shared pieces (head, header, footer, callout) live in tools/site_common.py.
 To add images to a story, put them in assets/stories/<slug>/ and list them under "figures" as
 (file name, caption, number of paragraphs to place the image after).
 """
-import html
-import json
-from pathlib import Path
+import sys
 
-ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://bombridgegroup.com"
+sys.dont_write_bytecode = True  # keep tools/__pycache__ out of the repo
+
+from site_common import DEFAULT_CTA, E, ROOT, SITE, cta, footer, head, org, write_robots
+from site_common import header as common_header
+
 PUBLISHED = "2026-10-20"
 
 STORIES = [
@@ -150,141 +153,13 @@ STORIES = [
     },
 ]
 
-E = html.escape
-
 # Same text as the homepage section 06 sub line in index.html (hand-edited, keep the two the same).
 SUB = ("An AI education device rebuilt from a troubled prototype, a smartphone sourced across Guangdong in four days, "
        "and a camera for AI vehicle inspections found in about a week.")
 
 
-def head(title, description, canonical, depth, extra_ld):
-    root = "../" * depth
-    ld = "\n".join(f'<script type="application/ld+json">\n{json.dumps(x, ensure_ascii=False)}\n</script>' for x in extra_ld)
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{E(title)}</title>
-<meta name="description" content="{E(description)}">
-<meta name="theme-color" content="#003763">
-<link rel="canonical" href="{canonical}">
-<link rel="icon" href="{root}assets/logo/favicon.svg" type="image/svg+xml">
-
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="BOM Bridge Group">
-<meta property="og:title" content="{E(title)}">
-<meta property="og:description" content="{E(description)}">
-<meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}/assets/og/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-
-{ld}
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Carlito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}css/tokens.css">
-<link rel="stylesheet" href="{root}css/main.css">
-</head>
-<body>
-
-<a class="skip" href="#top">Skip to content</a>
-"""
-
-
-MARK = """<svg viewBox="-13 -4 90 61.5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BOM Bridge Group compass mark"{style}>
-        <path d="M54 28 H59.5 M10 28 H4.5 M32 3.5 V-2 M32 50 V55.5" stroke="{tick}" stroke-width="1.4" fill="none"/>
-        <path d="M51.05 17 L55.82 14.25 M43 8.95 L45.75 4.18 M21 8.95 L18.25 4.18 M12.95 17 L8.18 14.25 M51.05 39 L55.82 41.75 M43 47.05 L45.75 51.82 M21 47.05 L18.25 51.82 M12.95 39 L8.18 41.75" stroke="{tick}" stroke-width="1.4" fill="none"/>
-        <text x="-9.5" y="33" font-family="Bahnschrift,'Barlow Semi Condensed',sans-serif" font-size="14.3" font-weight="700" fill="#71B7E4">W</text>
-        <text x="62" y="33" font-family="Bahnschrift,'Barlow Semi Condensed',sans-serif" font-size="14.3" font-weight="700" fill="#71B7E4">E</text>
-        <path d="M9 28 H55" stroke="{bridge}" stroke-width="3.4" fill="none"/>
-        <path d="M32 6 V43.1" stroke="{bridge}" stroke-width="3"/>
-        <path d="M32 12 L13 28" stroke="{bridge}" stroke-width="1.8" fill="none"/>
-        <path d="M32 12 L51 28" stroke="{bridge}" stroke-width="1.8" fill="none"/>
-      </svg>"""
-
-
 def header(depth):
-    root = "../" * depth
-    items = "\n".join(f'          <a href="{root}success-stories/{s["slug"]}/">{E(s["menu"])}</a>' for s in STORIES)
-    return f"""
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="{root}" aria-label="BOM Bridge Group, home">
-      {MARK.format(style="", tick="#B8DBF1", bridge="#0067B1")}
-      <span class="brand-text">
-        <span class="brand-name">BOM Bridge</span>
-        <span class="brand-sub">Group</span>
-      </span>
-    </a>
-    <button class="btn btn--secondary nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="nav" id="site-nav" aria-label="Main">
-      <a href="{root}#problem">Problem</a>
-      <a href="{root}#how">How we work</a>
-      <a href="{root}#team">Team</a>
-      <a href="{root}#network">Network</a>
-      <a href="{root}#clients">Clients</a>
-      <div class="nav-dd">
-        <button class="nav-dd-toggle" type="button" aria-expanded="false" aria-controls="nav-stories">Success stories
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 L6 8.5 L10 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        </button>
-        <div class="nav-dd-panel" id="nav-stories" hidden>
-{items}
-          <a href="{root}success-stories/">All success stories</a>
-        </div>
-      </div>
-      <a class="btn" href="{root}#connect">Connect with us</a>
-    </nav>
-  </div>
-</header>
-"""
-
-
-def footer(depth):
-    root = "../" * depth
-    return f"""
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-inner">
-      <div class="brand" aria-label="BOM Bridge Group">
-        {MARK.format(style=' style="height:40px;width:auto"', tick="rgba(184,219,241,0.45)", bridge="#FFFFFF")}
-        <span class="brand-text">
-          <span class="brand-name">BOM Bridge</span>
-          <span class="brand-sub">Group</span>
-        </span>
-      </div>
-      <div class="footer-labels">
-        <span>© 2026 BOM Bridge Group</span>
-        <span>Benchmark · Negotiate · Verify, On the ground in China</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script src="{root}js/site.js"></script>
-</body>
-</html>
-"""
-
-
-DEFAULT_CTA = ("Planning a hardware project in China?",
-               "Talk to us about finding and evaluating the right manufacturing partner.")
-
-
-def cta(depth, text=DEFAULT_CTA):
-    root = "../" * depth
-    heading, line = text
-    return f"""    <div class="callout story-cta">
-      <div>
-        <h3>{E(heading)}</h3>
-        <p>{E(line)}</p>
-      </div>
-      <a class="btn btn--on-dark" href="{root}#connect">Get your 48-hour benchmark</a>
-    </div>
-"""
+    return common_header(depth, STORIES)
 
 
 def story_card(s, root):
@@ -295,11 +170,6 @@ def story_card(s, root):
         <p class="figure">{fig}<span class="figure-label" style="display:block">{E(label)}</span></p>
         <span class="story-read">Read the story</span>
       </a>"""
-
-
-def org():
-    return {"@type": "Organization", "name": "BOM Bridge Group", "url": f"{SITE}/",
-            "logo": f"{SITE}/assets/logo/compass-blue.png"}
 
 
 def build_story(s):
@@ -447,9 +317,13 @@ def build_sitemap():
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
-if __name__ == "__main__":
+def build_all():
     for s in STORIES:
         print("wrote", build_story(s).relative_to(ROOT))
     print("wrote", build_index().relative_to(ROOT))
     build_sitemap()
     print("wrote sitemap.xml, robots.txt")
+
+
+if __name__ == "__main__":
+    build_all()

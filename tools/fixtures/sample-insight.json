@@ -1,0 +1,50 @@
+{
+  "slug": "sample-insight",
+  "kind": "guide",
+  "title": "Sample article for layout testing",
+  "short": "Sample article",
+  "seo_title": "Sample article for layout testing | BOM Bridge Group",
+  "description": "A placeholder article used only to check the layout of the Insights pages. It is not published and none of its text is advice.",
+  "excerpt": "Placeholder text that fills an Insights card so the index layout can be checked before any real article exists.",
+  "reading_minutes": 3,
+  "date_published": "2026-11-17",
+  "date_modified": "2026-11-20",
+  "author": "BOM Bridge Group",
+  "author_title": null,
+  "target_query": "sample layout test",
+  "content_hash": "0123456789abcdef0123456789abcdef",
+  "card": null,
+  "blocks": [
+    {"type": "p", "content": [{"text": "This is a sample article for layout testing. It exists so that the headings, paragraphs, lists, questions and closing callout of an Insights page can be checked in a browser before any real article is written. Nothing here is advice, and none of it should ever be published on the live site."}]},
+    {"type": "p", "content": [{"text": "The paragraphs below are written in a neutral, general way, so that they read like ordinary guidance without making any claim about a supplier, a price or a result. They are long enough to show how the text wraps on a wide screen and on a phone."}]},
+    {"type": "h2", "id": "start-with-a-clear-brief", "content": [{"text": "Start with a clear brief"}]},
+    {"type": "p", "content": [{"text": "A written brief helps everyone involved understand the same thing. It usually describes what the product does, the parts it is made from, the quantities expected over the first year and the dates that matter. A short brief that is kept up to date is often more useful than a long one that nobody reads."}]},
+    {"type": "p", "content": [{"text": "Where drawings or a bill of materials exist, it helps to attach them to the brief, together with any earlier quotes. A placeholder link to the "}, {"text": "contact section", "href": "/#connect"}, {"text": " and another to an "}, {"text": "example website", "href": "https://example.com/"}, {"text": " show how links look inside a paragraph."}]},
+    {"type": "h2", "content": [{"text": "Compare more than one option"}]},
+    {"type": "p", "content": [{"text": "Looking at several options side by side makes differences easier to see. The points below are placeholders that show how a list is laid out on the page:"}]},
+    {"type": "ul", "items": [
+      [{"text": "Describe each option in the same way, so that they can be compared fairly."}],
+      [{"text": "Note the questions that remain open for each one."}],
+      [{"text": "Write down why an option was set aside, so the reasoning is not lost."}]
+    ]},
+    {"type": "p", "content": [{"text": "A numbered list is shown here as well, for the case where the order of the steps matters:"}]},
+    {"type": "ol", "items": [
+      [{"text": "Agree what is being compared."}],
+      [{"text": "Collect the same information for every option."}],
+      [{"text": "Review the results together before deciding."}]
+    ]},
+    {"type": "h2", "content": [{"text": "Check what you are told"}]},
+    {"type": "p", "content": [{"text": "Information gathered from a distance can be incomplete. Where it is possible, checking the important points in person, or through someone you trust, reduces the chance of a surprise later. This paragraph is placeholder text and describes no real process."}]},
+    {"type": "h3", "content": [{"text": "A smaller heading inside a section"}]},
+    {"type": "p", "content": [{"text": "Some articles divide a section into smaller parts. This short paragraph sits under such a heading so that its size and spacing can be checked against the larger headings above and below it."}]},
+    {"type": "h2", "content": [{"text": "Keep a record of decisions"}]},
+    {"type": "p", "content": [{"text": "A simple record of what was decided, when and why, helps when a project changes hands or when the same question comes up again a year later. It does not need to be elaborate; a dated list in a shared document is often enough."}]},
+    {"type": "p", "content": [{"text": "This is the last paragraph of the sample body. The common questions, the sources line and the closing callout follow it, exactly as they would on a real article."}]}
+  ],
+  "faq": [
+    {"q": "Is this a real article?", "a": "No. It is a sample used only to check how an Insights page looks, and it is never published."},
+    {"q": "Why does it have questions at the end?", "a": "Real articles may end with a few common questions, so the sample includes three to show their layout."},
+    {"q": "Where does this text come from?", "a": "It was written as neutral placeholder text for testing and makes no claim about any company, product or price."}
+  ],
+  "sources_line": "Sources: placeholder text written for layout testing, consulted November 2026."
+}
