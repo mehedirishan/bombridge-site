@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep tools/__pycache__ out of the repo
 
-from site_common import DEFAULT_CTA, E, ROOT, SITE, cta, footer, head, org, write_robots
+from site_common import DEFAULT_CTA, E, ROOT, SITE, cta, footer, head, org, refuse_links, safe_path, write_robots
 from site_common import header as common_header
 
 PUBLISHED = "2026-10-20"
@@ -263,8 +263,8 @@ def build_story(s):
 """
     page += footer(depth)
     out = ROOT / "success-stories" / s["slug"] / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    safe_path(out.parent).mkdir(parents=True, exist_ok=True)
+    safe_path(out).write_text(page, encoding="utf-8")
     return out
 
 
@@ -301,8 +301,8 @@ def build_index():
 """
     page += footer(depth)
     out = ROOT / "success-stories" / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    safe_path(out.parent).mkdir(parents=True, exist_ok=True)
+    safe_path(out).write_text(page, encoding="utf-8")
     return out
 
 
@@ -311,13 +311,14 @@ def build_sitemap():
     urls = [(f"{SITE}/", latest), (f"{SITE}/success-stories/", latest)] + [
         (f"{SITE}/success-stories/{s['slug']}/", s.get("published", PUBLISHED)) for s in STORIES]
     body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
-    (ROOT / "sitemap.xml").write_text(
+    safe_path(ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n',
         encoding="utf-8")
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    safe_path(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
 def build_all():
+    refuse_links([ROOT / "success-stories", ROOT / "sitemap.xml", ROOT / "robots.txt"])
     for s in STORIES:
         print("wrote", build_story(s).relative_to(ROOT))
     print("wrote", build_index().relative_to(ROOT))

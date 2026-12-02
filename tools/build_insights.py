@@ -11,6 +11,8 @@ Writes:   insights/index.html, insights/<slug>/index.html, insights/sitemap.xml,
 Removes:  insights/<slug>/ and assets/insights/<slug>/ for every slug that no longer has a data file (take-down);
           with no data files at all, the whole insights/ folder, the menu link and the robots.txt line go too.
 Nothing is written when any data file is invalid: the errors are listed and the run stops.
+Nothing is written either when any output path above (or a folder above it, or anything inside it) is a symbolic
+link or junction: the build never writes or deletes through a link.
 
 To look at the layout with the sample article without publishing it:
     python tools/preview_insights.py
@@ -60,7 +62,8 @@ import shutil
 from datetime import date
 
 import build_stories
-from site_common import DEFAULT_CTA, E, OG_IMAGE, ROOT, SITE, cta, footer, head, header, org, write_robots
+from site_common import (DEFAULT_CTA, E, OG_IMAGE, ROOT, SITE, cta, footer, head, header, is_link, org, refuse_links,
+                         safe_path, write_robots)
 
 DATA = ROOT / "_insights"
 OUT = ROOT / "insights"
@@ -195,6 +198,9 @@ def check_article(a, name):
 def load_articles():
     articles, errors = [], []
     for path in sorted(DATA.glob("*.json")):
+        if is_link(path):
+            errors.append(f"{path.name}: a symbolic link")
+            continue
         try:
             a = json.loads(path.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError) as exc:
@@ -352,8 +358,8 @@ def build_article(a):
 """
     page += footer(depth)
     out = OUT / a["slug"] / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    safe_path(out.parent).mkdir(parents=True, exist_ok=True)
+    safe_path(out).write_text(page, encoding="utf-8")
     return out
 
 
@@ -396,8 +402,8 @@ def build_index(articles):
 """
     page += footer(depth)
     out = OUT / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    safe_path(out.parent).mkdir(parents=True, exist_ok=True)
+    safe_path(out).write_text(page, encoding="utf-8")
     return out
 
 
@@ -405,7 +411,7 @@ def build_sitemap(articles):
     urls = [(f"{SITE}/insights/", max(a["date_modified"] for a in articles))] + [
         (article_url(a), a["date_modified"]) for a in articles]
     body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
-    (OUT / "sitemap.xml").write_text(
+    safe_path(OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n',
         encoding="utf-8")
 
@@ -415,25 +421,25 @@ def take_down(articles):
     keep = {a["slug"] for a in articles}
     removed = []
     for base in (OUT, ASSETS):
-        if not base.is_dir():
+        if not safe_path(base).is_dir():
             continue
         for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in keep):
-            shutil.rmtree(d)
+            shutil.rmtree(safe_path(d))
             removed.append(d)
     if not articles:
         for f in (OUT / "index.html", OUT / "sitemap.xml"):
-            if f.exists():
+            if safe_path(f).exists():
                 f.unlink()
                 removed.append(f)
         for base in (OUT, ASSETS):
-            if base.is_dir() and not any(base.iterdir()):
+            if safe_path(base).is_dir() and not any(base.iterdir()):
                 base.rmdir()
     return removed
 
 
 def set_home_menu(on):
     """Fill or empty the marked region in the hand-edited index.html."""
-    path = ROOT / "index.html"
+    path = safe_path(ROOT / "index.html")
     text = path.read_text(encoding="utf-8")
     pattern = re.compile(r"<!-- insights-nav -->.*?<!-- /insights-nav -->", re.S)
     if len(pattern.findall(text)) != 1:
@@ -474,10 +480,17 @@ def write_llms(articles):
         lines += ["", "## Insights", "", f"- [Insights]({SITE}/insights/): {INDEX_SUB}"]
         for a in articles:
             lines.append(f"- [{a['title']}]({article_url(a)}): {a['description']}")
-    (ROOT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    safe_path(ROOT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+# Everything this script (and build_stories.py, which it runs) writes or deletes. None of these, no folder above
+# them and nothing inside them may be a symbolic link or junction: the build stops before writing anything.
+OUTPUTS = (DATA, OUT, ASSETS, ROOT / "success-stories", ROOT / "index.html", ROOT / "robots.txt", ROOT / "llms.txt",
+           ROOT / "sitemap.xml")
 
 
 def main():
+    refuse_links(OUTPUTS)
     articles = load_articles()  # stops here, writing nothing, when a data file is invalid
     build_stories.build_all()  # the stories' menu shows or hides the Insights link
     for d in take_down(articles):

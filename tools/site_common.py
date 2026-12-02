@@ -6,9 +6,62 @@ article data file exists in _insights/ (see has_insights()).
 """
 import html
 import json
+import os
+import stat
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Windows reparse tags of a symbolic link and of a junction (a junction is not a symlink to Python's is_symlink()).
+_LINK_TAGS = (0xA000000C, 0xA0000003)
+
+
+def is_link(p):
+    """True when p itself is a symbolic link or a Windows junction (never follows it)."""
+    try:
+        st = os.lstat(p)
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(st.st_mode) or getattr(st, "st_reparse_tag", 0) in _LINK_TAGS
+
+
+def safe_path(p):
+    """p, after checking that neither p nor any folder between ROOT and p is a link. Every write and delete goes
+    through this: a link in the repository must never let the builders write or delete outside it."""
+    p = Path(p)
+    rel = p.relative_to(ROOT)  # ValueError for a path outside the repository
+    cur = ROOT
+    for part in rel.parts:
+        cur = cur / part
+        if is_link(cur):
+            sys.exit(f"refused: {cur.relative_to(ROOT).as_posix()} is a symbolic link or junction; nothing written")
+    return p
+
+
+def refuse_links(paths):
+    """Stops the build, before anything is written, when any of paths, a folder above one of them, or anything
+    inside one of them is a symbolic link or junction."""
+    found = []
+    for p in paths:
+        p = Path(p)
+        cur = ROOT
+        for part in p.relative_to(ROOT).parts:
+            cur = cur / part
+            if is_link(cur):
+                found.append(cur)
+                break
+        else:
+            if p.is_dir():
+                for dirpath, dirnames, filenames in os.walk(p):
+                    for name in dirnames + filenames:
+                        q = Path(dirpath) / name
+                        if is_link(q):
+                            found.append(q)
+                    dirnames[:] = [d for d in dirnames if not is_link(Path(dirpath) / d)]
+    if found:
+        names = ", ".join(sorted({f.relative_to(ROOT).as_posix() for f in found}))
+        sys.exit(f"refused: symbolic links or junctions where the build writes ({names}); nothing written")
 SITE = "https://bombridgegroup.com"
 OG_IMAGE = f"{SITE}/assets/og/og-image.png"
 TEAM_LOGIN = "https://team.bombridgegroup.com/"
@@ -172,4 +225,4 @@ def write_robots():
     lines = f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
     if has_insights():
         lines += f"Sitemap: {SITE}/insights/sitemap.xml\n"
-    (ROOT / "robots.txt").write_text(lines, encoding="utf-8")
+    safe_path(ROOT / "robots.txt").write_text(lines, encoding="utf-8")
