@@ -458,7 +458,7 @@ def write_llms(articles):
         "> BOM Bridge Group helps hardware founders benchmark, negotiate and verify manufacturing in China; a 48-hour "
         "zero-risk cost and lead-time benchmark, success-fee pricing, on-the-ground factory verification.",
         "",
-        "Contact: hello@bombridgegroup.com",
+        "Contact: pedro@bombridgegroup.com",
         "",
         "## Home page",
         "",
