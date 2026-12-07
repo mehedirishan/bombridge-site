@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CONTACT_EMAIL = 'hello@bombridgegroup.com';
+  var CONTACT_EMAIL = 'pedro@bombridgegroup.com';
 
   // Mobile nav toggle
   var toggle = document.querySelector('.nav-toggle');
