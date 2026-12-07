@@ -1,0 +1,22 @@
+# BOM Bridge Group
+
+> BOM Bridge Group helps hardware founders benchmark, negotiate and verify manufacturing in China; a 48-hour zero-risk cost and lead-time benchmark, success-fee pricing, on-the-ground factory verification.
+
+Contact: pedro@bombridgegroup.com
+
+## Home page
+
+- [The problem](https://bombridgegroup.com/#problem): You are likely running into one of these problems
+- [How we work](https://bombridgegroup.com/#how): We help you find and make the best deal in China
+- [The team](https://bombridgegroup.com/#team): The team behind the service
+- [Network & expansion](https://bombridgegroup.com/#network): Our network in China and our outreach
+- [Served clients](https://bombridgegroup.com/#clients): The clients our China team already serves
+- [Success stories](https://bombridgegroup.com/#case): Hardware we have helped make in China
+- [Connect with us](https://bombridgegroup.com/#connect): A 48-hour zero-risk cost & lead-time benchmark
+
+## Success stories
+
+- [All success stories](https://bombridgegroup.com/success-stories/)
+- [From a troubled prototype to the right manufacturing partner](https://bombridgegroup.com/success-stories/ai-education-device/): European startup · AI education device
+- [Helping a smartphone startup secure better manufacturing terms](https://bombridgegroup.com/success-stories/sleke/): SLEKE · Compact premium smartphone
+- [Finding the right camera for an AI vehicle-inspection system](https://bombridgegroup.com/success-stories/vehicle-inspection-camera/): Automotive AI startup · Head-mounted camera

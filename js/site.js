@@ -54,6 +54,23 @@
     });
   });
 
+  // Where an enquiry came from, with no cookies: an Insights article remembers itself for this tab
+  // (sessionStorage), and the home page also accepts ?src=<value>. The pre-filled email then ends with "Source: <value>".
+  var SRC_RE = /^[a-z0-9:_-]{1,80}$/;
+  var SRC_KEY = 'bbg-src';
+  var insight = document.querySelector('[data-insight-src]');
+  if (insight && SRC_RE.test(insight.getAttribute('data-insight-src') || '')) {
+    try { sessionStorage.setItem(SRC_KEY, insight.getAttribute('data-insight-src')); } catch (err) { /* storage blocked */ }
+  }
+  var enquirySource = function () {
+    var v = null;
+    try { v = new URLSearchParams(window.location.search).get('src'); } catch (err) { v = null; }
+    if (!v || !SRC_RE.test(v)) {
+      try { v = sessionStorage.getItem(SRC_KEY); } catch (err) { v = null; }
+    }
+    return v && SRC_RE.test(v) ? v : null;
+  };
+
   // Contact form: opens a pre-filled email, nothing is stored or sent from the page
   var form = document.getElementById('connectForm');
   var status = document.getElementById('formStatus');
@@ -63,7 +80,7 @@
       if (!form.reportValidity()) return;
       var v = function (id) { return (document.getElementById(id) || {}).value || ''; };
       var subject = '48-Hour Benchmark Request, ' + (v('f-company') || v('f-name') || 'New enquiry');
-      var body = [
+      var lines = [
         'Name: ' + v('f-name'),
         'Email: ' + v('f-email'),
         'Company: ' + (v('f-company') || '-'),
@@ -72,7 +89,10 @@
         v('f-msg') || '(No additional details provided)',
         '',
         'Requesting the 48-hour zero-risk cost & lead-time benchmark.'
-      ].join('\n');
+      ];
+      var source = enquirySource();
+      if (source) lines.push('Source: ' + source);
+      var body = lines.join('\n');
       if (status) status.hidden = false;
       window.location.href = 'mailto:' + CONTACT_EMAIL +
         '?subject=' + encodeURIComponent(subject) +
