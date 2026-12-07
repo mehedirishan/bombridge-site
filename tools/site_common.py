@@ -64,7 +64,8 @@ def refuse_links(paths):
         sys.exit(f"refused: symbolic links or junctions where the build writes ({names}); nothing written")
 SITE = "https://bombridgegroup.com"
 OG_IMAGE = f"{SITE}/assets/og/og-image.png"
-TEAM_LOGIN = "https://team.bombridgegroup.com/"
+# The team area's own address (team.bombridgegroup.com) has no DNS record yet; switch back when it does.
+TEAM_LOGIN = "https://bombridge-team.vercel.app/"
 
 E = html.escape
 
@@ -164,7 +165,8 @@ def header(depth, stories):
           <a href="{root}success-stories/">All success stories</a>
         </div>
       </div>
-{insights}      <a class="btn" href="{root}#connect">Connect with us</a>
+{insights}      <a class="btn btn--secondary nav-login" href="{TEAM_LOGIN}">Team login</a>
+      <a class="btn" href="{root}#connect">Connect with us</a>
     </nav>
   </div>
 </header>

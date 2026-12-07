@@ -156,6 +156,8 @@ a:hover { color:var(--navy); text-decoration:underline; }
   padding:13px 23px;
 }
 .btn--secondary:hover { background:var(--blue-tint); color:var(--blue); }
+.nav .btn { white-space:nowrap; }
+.nav .nav-login { padding:9px 14px; }
 
 /* ---------- Components (§5) ---------- */
 
@@ -493,7 +495,7 @@ a:hover { color:var(--navy); text-decoration:underline; }
   .insight-card { max-width:360px; }
 }
 
-@media (max-width:840px) {
+@media (max-width:1060px) {
   .nav { display:none; }
   .btn.nav-toggle { display:inline-block; }
   .nav.open {
