@@ -64,8 +64,7 @@ def refuse_links(paths):
         sys.exit(f"refused: symbolic links or junctions where the build writes ({names}); nothing written")
 SITE = "https://bombridgegroup.com"
 OG_IMAGE = f"{SITE}/assets/og/og-image.png"
-# The team area's own address (team.bombridgegroup.com) has no DNS record yet; switch back when it does.
-TEAM_LOGIN = "https://bombridge-team.vercel.app/"
+TEAM_LOGIN = "https://team.bombridgegroup.com/"
 
 E = html.escape
 
