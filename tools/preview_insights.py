@@ -2,9 +2,9 @@
 
 Run from the repo root:  python tools/preview_insights.py [target folder] [--data folder]
   target folder  where the copy goes (default: a new temporary folder); it must not exist yet or be empty
-  --data folder  the article data files to use (default: tools/fixtures)
+  --data folder  the article data files to use (default: tools/fixtures, including sample-insight-visuals.json)
 Then look at it with:  python -m http.server 8000 --directory <target folder>
-and open http://localhost:8000/insights/
+and open http://localhost:8000/insights/ or http://localhost:8000/insights/sample-insight-visuals/
 """
 import sys
 

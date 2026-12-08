@@ -1,0 +1,52 @@
+{
+  "slug": "sample-insight-visuals",
+  "kind": "guide",
+  "title": "Comparing quotes for a fictional enclosure",
+  "short": "Fictional sourcing comparison",
+  "seo_title": "Fictional sourcing comparison for layout testing",
+  "description": "A layout sample about sourcing a made-up enclosure. All figures and options are invented for testing.",
+  "excerpt": "An invented sourcing exercise with a comparison table, figures, review steps and a short note.",
+  "reading_minutes": 3,
+  "date_published": "2026-11-21",
+  "date_modified": "2026-11-21",
+  "author": "Layout sample editor",
+  "author_title": null,
+  "target_query": "fictional enclosure sourcing sample",
+  "content_hash": "abcdef0123456789abcdef0123456789",
+  "card": null,
+  "blocks": [
+    {"type": "p", "content": [{"text": "This fictional exercise compares quotes for a small enclosure called Sample Part Q7. The options, quantities and results are made up for layout testing and describe no real supplier or project."}]},
+    {"type": "h2", "id": "compare-the-quotes", "content": [{"text": "Compare the quotes"}]},
+    {"type": "p", "content": [{"text": "Both options use the same drawing revision and an unpainted finish. The table keeps tooling charges separate from the unit price."}]},
+    {"type": "table", "caption": "Invented quotes for Sample Part Q7, with no freight or tax included", "columns": ["Quote item", "Option Q7-A", "Option Q7-B"], "rows": [
+      ["Unit price at 250 units", "GBP 4.80", "GBP 5.10"],
+      ["Tooling charge", "GBP 120", "GBP 60"],
+      ["Sample lead time", "12 working days", "9 working days"]
+    ]},
+    {"type": "h3", "content": [{"text": "Keep the assumptions together"}]},
+    {"type": "ul", "items": [
+      [{"text": "Use drawing revision Q7-03 for both options."}],
+      [{"text": "Record the quoted packaging and finish."}],
+      [{"text": "Ask for the same sample quantity."}]
+    ]},
+    {"type": "stats", "items": [
+      {"value": "250", "label": "units in the fictional comparison batch"},
+      {"value": "2", "label": "invented quote options to review"},
+      {"value": "3 days", "label": "difference between the example sample lead times"}
+    ]},
+    {"type": "h2", "content": [{"text": "Review before placing a sample order"}]},
+    {"type": "steps", "items": [
+      {"title": "Check the baseline", "text": "Match the material, tolerances and finish against the fictional drawing. Note any differences before comparing prices."},
+      {"title": "Clarify the quotation", "text": "Ask which charges recur and which apply once. Keep the currency and payment assumptions alongside each quote."},
+      {"title": "Authorise a sample", "text": "Choose a small sample batch for this exercise and record what the review should check before any larger order."}
+    ]},
+    {"type": "p", "content": [{"text": "Keep a short record after the sample review:"}]},
+    {"type": "ol", "items": [
+      [{"text": "Record the measurements against the drawing."}],
+      [{"text": "Summarise the open questions and the next review date."}]
+    ]},
+    {"type": "callout", "content": [{"text": "These figures are invented. For this exercise, return to "}, {"text": "the quote comparison", "href": "#compare-the-quotes"}, {"text": " whenever an assumption changes."}]}
+  ],
+  "faq": null,
+  "sources_line": "Sources: invented material written for local layout testing, November 2026."
+}

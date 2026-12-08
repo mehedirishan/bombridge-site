@@ -43,7 +43,12 @@ Every text value is plain text (it is HTML-escaped on the page); no HTML or Mark
     {"type": "h3", "content": [{"text": "Sub heading"}]},
     {"type": "p",  "content": [{"text": "Plain text, "}, {"text": "a link", "href": "https://example.com/"}, {"text": "."}]},
     {"type": "ul", "items": [[{"text": "First point"}], [{"text": "Second point"}]]},   # lists: an extension,
-    {"type": "ol", "items": [[{"text": "Step one"}], [{"text": "Step two"}]]}           # each item is inline content
+    {"type": "ol", "items": [[{"text": "Step one"}], [{"text": "Step two"}]]},          # 2 to 8 inline-content items
+    {"type": "table", "caption": "Comparison", "columns": ["A", "B"], "rows": [["a1", "b1"]]},
+    {"type": "stats", "items": [{"value": "43%", "label": "Illustrative saving"}, {"value": "2", "label": "Options"}]},
+    {"type": "steps", "items": [{"title": "Compare", "text": "..."}, {"title": "Check", "text": "..."},
+                              {"title": "Decide", "text": "..."}]},
+    {"type": "callout", "content": [{"text": "A short note."}]}
   ],
   "faq": [{"q": "...", "a": "..."}] | null,     # shown as "Common questions" unless an h2 already holds them
   "sources_line": "Sources: ..., consulted November 2026."   # optional
@@ -51,6 +56,10 @@ Every text value is plain text (it is HTML-escaped on the page); no HTML or Mark
 Links (href) render only when they are http(s)://, mailto:, a site path starting with a single / or an in-page #
 anchor (the content system's safeHref); any other href is shown as plain text. Links to other sites open in a new
 tab with rel="noopener".
+Unknown block and item keys and control characters are rejected. At most four visual blocks per article:
+table (optional caption 1-120 characters, 2-4 columns of 1-40 characters, 1-8 matching rows of 1-160 character cells),
+stats (2-4 items, value 1-14 and label 1-90 characters), steps (3-5 items, title 1-60 and text 1-220 characters),
+callout (paragraph inline format, 1-400 characters of text in total). Lists do not count towards this limit.
 """
 import sys
 
@@ -70,7 +79,9 @@ OUT = ROOT / "insights"
 ASSETS = ROOT / "assets" / "insights"
 
 KINDS = ("article", "guide", "faq")
-BLOCK_TYPES = ("p", "h2", "h3", "ul", "ol")
+VISUAL_TYPES = ("table", "stats", "steps", "callout")
+BLOCK_TYPES = ("p", "h2", "h3", "ul", "ol") + VISUAL_TYPES
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
 HASH_RE = re.compile(r"^[0-9a-f]{8,128}$")
@@ -99,7 +110,7 @@ def safe_href(href):
 
 
 def is_text(v, most=100_000):
-    return isinstance(v, str) and v.strip() != "" and len(v) <= most
+    return isinstance(v, str) and v.strip() != "" and len(v) <= most and not CONTROL_RE.search(v)
 
 
 def is_day(v):
@@ -112,6 +123,17 @@ def is_day(v):
         return False
 
 
+def check_keys(value, allowed, at, errors):
+    unknown = sorted(set(value) - set(allowed))
+    if unknown:
+        errors.append(f"{at}: unknown keys: {', '.join(unknown)}")
+
+
+def check_text(value, most, at, errors):
+    if not is_text(value, most):
+        errors.append(f"{at}: non-empty text up to {most} characters, without control characters")
+
+
 def check_inline(content, at, errors):
     if not isinstance(content, list) or not content:
         errors.append(f"{at}: non-empty list of {{text, href?}} required")
@@ -119,8 +141,79 @@ def check_inline(content, at, errors):
     for j, c in enumerate(content):
         if not isinstance(c, dict) or not isinstance(c.get("text"), str):
             errors.append(f"{at}[{j}].text: string required")
-        elif "href" in c and c["href"] is not None and not isinstance(c["href"], str):
-            errors.append(f"{at}[{j}].href: string required")
+            continue
+        check_keys(c, ("text", "href"), f"{at}[{j}]", errors)
+        if CONTROL_RE.search(c["text"]):
+            errors.append(f"{at}[{j}].text: control characters are not allowed")
+        href = c.get("href")
+        if href is not None:
+            if not isinstance(href, str):
+                errors.append(f"{at}[{j}].href: string required")
+            elif CONTROL_RE.search(href):
+                errors.append(f"{at}[{j}].href: control characters are not allowed")
+
+
+def check_block(b, at, errors):
+    if not isinstance(b, dict) or b.get("type") not in BLOCK_TYPES:
+        errors.append(f"{at}.type: one of {', '.join(BLOCK_TYPES)}")
+        return
+    t = b["type"]
+    if t in ("p", "h2", "h3", "callout"):
+        allowed = ("type", "content") if t == "callout" else ("type", "id", "content")
+    elif t == "table":
+        allowed = ("type", "caption", "columns", "rows")
+    else:
+        allowed = ("type", "id", "items") if t in ("ul", "ol") else ("type", "items")
+    check_keys(b, allowed, at, errors)
+    if "id" in allowed and b.get("id") is not None:
+        if not (isinstance(b["id"], str) and ID_RE.fullmatch(b["id"])):
+            errors.append(f"{at}.id: lower-case letters, digits and hyphens")
+    if t in ("p", "h2", "h3", "callout"):
+        before = len(errors)
+        check_inline(b.get("content"), f"{at}.content", errors)
+        if t == "callout" and len(errors) == before:
+            check_text(plain(b["content"]), 400, f"{at}.content", errors)
+    elif t == "table":
+        if "caption" in b:
+            check_text(b["caption"], 120, f"{at}.caption", errors)
+        columns = b.get("columns")
+        if not isinstance(columns, list) or not 2 <= len(columns) <= 4:
+            errors.append(f"{at}.columns: 2 to 4 column headings required")
+        if isinstance(columns, list):
+            for j, column in enumerate(columns):
+                check_text(column, 40, f"{at}.columns[{j}]", errors)
+        rows = b.get("rows")
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 8:
+            errors.append(f"{at}.rows: 1 to 8 rows required")
+        if isinstance(rows, list):
+            for j, row in enumerate(rows):
+                row_at = f"{at}.rows[{j}]"
+                if not isinstance(row, list):
+                    errors.append(f"{row_at}: list of cells required")
+                    continue
+                if isinstance(columns, list) and len(row) != len(columns):
+                    errors.append(f"{row_at}: exactly {len(columns)} cells required")
+                for k, cell in enumerate(row):
+                    check_text(cell, 160, f"{row_at}[{k}]", errors)
+    else:
+        items = b.get("items")
+        least, most = (3, 5) if t == "steps" else (2, 4) if t == "stats" else (2, 8)
+        if not isinstance(items, list) or not least <= len(items) <= most:
+            errors.append(f"{at}.items: {least} to {most} items required")
+        if not isinstance(items, list):
+            return
+        for j, item in enumerate(items):
+            item_at = f"{at}.items[{j}]"
+            if t in ("ul", "ol"):
+                check_inline(item, item_at, errors)
+                continue
+            if not isinstance(item, dict):
+                errors.append(f"{item_at}: object required")
+                continue
+            fields = (("value", 14), ("label", 90)) if t == "stats" else (("title", 60), ("text", 220))
+            check_keys(item, [key for key, _ in fields], item_at, errors)
+            for key, limit in fields:
+                check_text(item.get(key), limit, f"{item_at}.{key}", errors)
 
 
 def check_article(a, name):
@@ -169,21 +262,9 @@ def check_article(a, name):
         errors.append(f"{name}.blocks: non-empty list required")
     else:
         for i, b in enumerate(blocks):
-            at = f"{name}.blocks[{i}]"
-            if not isinstance(b, dict) or b.get("type") not in BLOCK_TYPES:
-                errors.append(f"{at}.type: one of {', '.join(BLOCK_TYPES)}")
-                continue
-            if b.get("id") is not None and not (isinstance(b["id"], str) and ID_RE.match(b["id"])):
-                errors.append(f"{at}.id: lower-case letters, digits and hyphens")
-            if b["type"] in ("ul", "ol"):
-                items = b.get("items")
-                if not isinstance(items, list) or not items:
-                    errors.append(f"{at}.items: non-empty list required")
-                else:
-                    for j, item in enumerate(items):
-                        check_inline(item, f"{at}.items[{j}]", errors)
-            else:
-                check_inline(b.get("content"), f"{at}.content", errors)
+            check_block(b, f"{name}.blocks[{i}]", errors)
+        if sum(isinstance(b, dict) and b.get("type") in VISUAL_TYPES for b in blocks) > 4:
+            errors.append(f"{name}.blocks: at most 4 table, stats, steps or callout blocks in total")
     faq = a.get("faq")
     if faq is not None:
         if not isinstance(faq, list):
@@ -303,9 +384,29 @@ def build_article(a):
             body.append(f"        <h3>{inline(b['content'])}</h3>")
         elif t == "p":
             body.append(f"        <p>{inline(b['content'])}</p>")
-        else:
+        elif t in ("ul", "ol"):
             items = "\n".join(f"          <li>{inline(item)}</li>" for item in b["items"])
             body.append(f"        <{t}>\n{items}\n        </{t}>")
+        elif t == "table":
+            caption = f'\n            <caption>{E(b["caption"])}</caption>' if "caption" in b else ""
+            columns = "".join(f'<th scope="col">{E(column)}</th>' for column in b["columns"])
+            rows = "\n".join("              <tr>" + "".join(f"<td>{E(cell)}</td>" for cell in row) + "</tr>"
+                             for row in b["rows"])
+            body.append(f'        <div class="insight-table" tabindex="0">\n'
+                        f'          <table>{caption}\n'
+                        f'            <thead><tr>{columns}</tr></thead>\n'
+                        f'            <tbody>\n{rows}\n            </tbody>\n'
+                        f'          </table>\n        </div>')
+        elif t == "stats":
+            items = "\n".join(f'          <li><span class="figure">{E(item["value"])}</span>'
+                              f'<span class="insight-stat-label">{E(item["label"])}</span></li>' for item in b["items"])
+            body.append(f'        <ul class="insight-stats" role="list">\n{items}\n        </ul>')
+        elif t == "steps":
+            items = "\n".join(f'          <li><h3>{E(item["title"])}</h3><p>{E(item["text"])}</p></li>'
+                              for item in b["items"])
+            body.append(f'        <ol class="insight-steps">\n{items}\n        </ol>')
+        elif t == "callout":
+            body.append(f'        <div class="insight-callout"><p>{inline(b["content"])}</p></div>')
     if faq_shown(a):
         toc.append(("common-questions", "Common questions"))
         qs = "\n".join(f"          <h3>{E(f['q'])}</h3>\n          <p>{E(f['a'])}</p>" for f in a["faq"])
