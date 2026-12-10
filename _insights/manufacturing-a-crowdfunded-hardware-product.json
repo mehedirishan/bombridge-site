@@ -1,0 +1,485 @@
+{
+  "slug": "manufacturing-a-crowdfunded-hardware-product",
+  "kind": "guide",
+  "title": "How to manufacture a crowdfunded hardware product in China",
+  "seo_title": "Manufacturing a crowdfunded hardware product in China",
+  "description": "How to manufacture a crowdfunded hardware product in China: benchmark the cost, negotiate tooling and payment, check EU rules and verify the factory.",
+  "excerpt": "A guide for founders turning a campaign into units: benchmark the landed cost, negotiate price and tooling, check CE marking and customs, and verify the factory.",
+  "reading_minutes": 7,
+  "date_published": "2026-12-10",
+  "date_modified": "2026-12-10",
+  "author": "BOM Bridge Group",
+  "author_title": null,
+  "target_query": "how to manufacture a crowdfunded hardware product in china",
+  "content_hash": "c597e598004deb31f282136de44d0ae2",
+  "card": {
+    "file": "manufacturing-a-crowdfunded-hardware-product.png",
+    "alt": "How to manufacture a crowdfunded hardware product in China: BOM Bridge Group Insights",
+    "width": 1200,
+    "height": 1200
+  },
+  "blocks": [
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Backers pay a pledge price set before the factory price is final, and any gap between the two comes out of your margin. This guide on how to manufacture a crowdfunded hardware product in China helps you check the pledge price against the factory price."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "It is for founders turning a prototype into units for backers. If your pledge price is already fixed, the room left to protect your margin is in volumes, tooling terms and how changes are approved."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Key points"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Decide what to register and how you share files before factories see your CAD files or the campaign launches."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Benchmark the landed cost per unit before you fix the pledge price, and compare quotes only on the same Incoterms rule."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Check the business licence and the factory's capacity, and agree terms in writing, before any deposit is paid."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Where your product needs the CE marking, the rules also apply to products made in other countries and sold in the EEA."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "After the deposit, check samples and production quality, and line up a backup supplier before backers are waiting."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "How do you protect your brand and design before sharing them?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Decide with your own lawyer or IP adviser what to register, and where, before the campaign makes your design public and before factories see your CAD files. Put ownership of design files, moulds and firmware, and the terms for sharing files, in writing, and have your adviser review the wording."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "On trademarks in China, the "
+        },
+        {
+          "href": "https://english.cnipa.gov.cn/art/2026/3/17/art_2996_205374.html",
+          "text": "China National Intellectual Property Administration (CNIPA)"
+        },
+        {
+          "text": " says a foreign applicant must entrust a trademark agency established in accordance with the law. Its page notes an exception for foreign nationals with habitual residence in China."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Benchmark: what should your crowdfunded product cost?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The figure to know is your landed cost per unit: the bill of materials (BOM) plus tooling, packaging, testing, certification, freight, duties and fulfilment to backers. The pledge price has to cover it."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Ask each factory to quote the same BOM and delivery terms at several volumes, with tooling as a separate line."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "For "
+        },
+        {
+          "href": "/success-stories/ai-education-device/",
+          "text": "an AI education device for a European startup"
+        },
+        {
+          "text": ", quotes came from more than ten factories, eight were visited, four were shortlisted and a new professional design cost around €12k. The unit cost fell from €70 to €40 (43% less), which is one project's result, not a promise."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group tests your quotes against the wider market. The first step is a 48-hour zero-risk benchmark: you send your BOM or CAD files, current quotes if you have them, and target volumes. The benchmark read is free, so you can "
+        },
+        {
+          "href": "/#connect",
+          "text": "start your benchmark"
+        },
+        {
+          "text": " before you fix the pledge price."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Which Incoterms rule is each quote built on?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Quotes at the same unit price can cost you different amounts, because the Incoterms rule sets where the seller delivers and when risk passes. The International Chamber of Commerce explains the Incoterms 2020 rules this way. Under FCA, the seller transfers the risk of loss or damage to the buyer at the agreed location; under FOB, once the goods are loaded onto the vessel. Under both, the seller completes export formalities. Under EXW, the buyer handles export formalities, and loading onto the buyer's vehicle is at the buyer's expense and risk."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Ask every factory to state the rule and named place next to the price. Then compare quotes on the same rule. Which rule suits your shipment is a point for your customs broker."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Negotiate: which terms should you agree with the factory before paying a deposit?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "First, before any money moves, ask for the business licence and confirm the factory makes products like yours. Then check in person that its line can meet your volume and date alongside its other orders."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Next, fix the unit price at each volume, with the Incoterms rule, currency and validity."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Then agree tooling: the cost, who owns the moulds, where they are kept and whether they can move to another factory."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "After that, set payment stages. A factory asks for a deposit because it buys materials and reserves line time. Common points to raise are payment only to a bank account held by the company named on the licence, and later payments linked to approved samples and an inspection before shipment. A request to pay any other account is a warning sign. Your own lawyer should review these points with the contract wording and ownership clauses."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Finally, agree in writing how design changes are quoted and approved."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group negotiates terms face to face at the factory, in Mandarin. Projects are led from Europe by an English and Chinese speaker. The service is built on an established sourcing house on the ground. The sourcing house has 12 regional sourcing hubs across Tier 1 to 3 manufacturing clusters in China. Pricing is flexible, success-fee based or upfront. On the success-fee model, BOM Bridge Group is paid from the savings it creates, beyond basic travel or other necessary costs. Commercial terms are scoped per engagement."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Which EU marking and customs rules apply to the finished product?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The European Commission says that where a product needs the CE marking, the rules also apply to products made in other countries and sold in the EEA. It also says an import declaration is required for all goods entering the EU, whatever their value."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "CE marking"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The "
+        },
+        {
+          "href": "https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en",
+          "text": "CE marking page"
+        },
+        {
+          "text": " says the manufacturer must carry out the conformity assessment, set up the technical file, issue the EU declaration of conformity and affix the CE marking. Who counts as the manufacturer for a product sold under your name, and whether yours is covered, are questions for your own adviser."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "Customs on reward parcels to backers"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The "
+        },
+        {
+          "href": "https://taxation-customs.ec.europa.eu/customs/customs-procedures-import-and-export/customs-operations/customs-formalities-low-value-consignments_en",
+          "text": "page on customs formalities for low-value consignments"
+        },
+        {
+          "text": " adds that the EU abolished the VAT exemption for imported goods below €22 on 1 July 2021. Decide with your customs broker whether import VAT and duties are paid before delivery or charged to the backer. Backers outside the EU fall under other countries' rules, so plan for them separately."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The "
+        },
+        {
+          "href": "https://trade.ec.europa.eu/access-to-markets/en/news/eu-applies-eu3-customs-duty-item-low-value-e-commerce-consignments",
+          "text": "Access2Markets page"
+        },
+        {
+          "text": " describes a temporary EU customs duty on some low-value consignments, currently set from 1 July 2026 to 1 July 2028. Check the current dates and conditions on that page, and settle them, the HS code and the customs value with your customs broker."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "If your product has a battery"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Before you book freight or parcel fulfilment, ask your customs broker which documents carriers require, and your own adviser which battery obligations apply."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Verify: how do you check the factory, quality, capacity and continuity?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "To verify a factory, check its licence and line capacity before the deposit, then check first articles against an approved golden sample, inspect before shipment and the final payment, and keep a backup supplier."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "The golden sample is the reference for production. Testing is often planned on production-equivalent units before mass production and the final payment, because testing late can mean changing tooling after the order is placed."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Finally, plan for continuity: if a part runs short or the factory stops, a second source can help keep rewards moving. For a compact premium smartphone for the founders of "
+        },
+        {
+          "href": "/success-stories/sleke/",
+          "text": "SLEKE"
+        },
+        {
+          "text": ", five factories were visited across Guangdong in four days and four more manufacturers found within a month; the manufacturing agreement is signed and a first sample made. That is what happened in one project, not a promise of the same result."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group checks capacity, quality and continuity in person, and helps protect IP and continuity, with a backup supplier lined up. The work ends with a clear decision: a shortlist with negotiated terms and quantified savings."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Common questions"
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "What if my pledge price is already fixed?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "A benchmark still shows how far current quotes sit from the price you set. The room left is in the volumes you commit to, the tooling terms and how design changes are approved."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "What if a sample fails testing?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Treat the fix as a design change, quoted and approved in writing before tooling is altered. Payment stages linked to approved samples matter most at this point, and your own adviser can say what the result means for your product."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "Do I need to send CAD files for the benchmark?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "No. The benchmark starts from your BOM or CAD files, so you can send the BOM alone if you are not ready to share CAD files."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Sources: International Chamber of Commerce (ICC), Incoterms 2020 articles on FCA and FOB and on FCA and EXW; European Commission, CE marking page; European Commission, Taxation and Customs Union, customs formalities for low value consignments; European Commission, Access2Markets, €3 customs duty on low-value e-commerce consignments; China National Intellectual Property Administration (CNIPA), trademark registration for foreign applicants, read December 2026."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Before you fix the pledge price or sign with a factory, send BOM Bridge Group your BOM, or your CAD files if you are ready to share them, current quotes if you have them, and target volumes. The benchmark read is free. "
+        },
+        {
+          "href": "/#connect",
+          "text": "Get your 48-hour benchmark"
+        },
+        {
+          "text": "."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What if my pledge price is already fixed?",
+      "a": "A benchmark still shows how far current quotes sit from the price you set. The room left is in the volumes you commit to, the tooling terms and how design changes are approved."
+    },
+    {
+      "q": "What if a sample fails testing?",
+      "a": "Treat the fix as a design change, quoted and approved in writing before tooling is altered. Payment stages linked to approved samples matter most at this point, and your own adviser can say what the result means for your product."
+    },
+    {
+      "q": "Do I need to send CAD files for the benchmark?",
+      "a": "No. The benchmark starts from your BOM or CAD files, so you can send the BOM alone if you are not ready to share CAD files."
+    }
+  ]
+}

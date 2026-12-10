@@ -20,3 +20,8 @@ Contact: pedro@bombridgegroup.com
 - [From a troubled prototype to the right manufacturing partner](https://bombridgegroup.com/success-stories/ai-education-device/): European startup · AI education device
 - [Helping a smartphone startup secure better manufacturing terms](https://bombridgegroup.com/success-stories/sleke/): SLEKE · Compact premium smartphone
 - [Finding the right camera for an AI vehicle-inspection system](https://bombridgegroup.com/success-stories/vehicle-inspection-camera/): Automotive AI startup · Head-mounted camera
+
+## Insights
+
+- [Insights](https://bombridgegroup.com/insights/): Practical guides to sourcing and manufacturing hardware in China.
+- [How to manufacture a crowdfunded hardware product in China](https://bombridgegroup.com/insights/manufacturing-a-crowdfunded-hardware-product/): How to manufacture a crowdfunded hardware product in China: benchmark the cost, negotiate tooling and payment, check EU rules and verify the factory.
