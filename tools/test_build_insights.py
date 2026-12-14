@@ -43,6 +43,25 @@ class VisualBlocksTest(unittest.TestCase):
                 path = build_insights.build_article(article)
                 return path.read_text(encoding="utf-8")
 
+    def test_infographic_in_article_body_and_legacy_card_in_aside(self):
+        article = copy.deepcopy(self.article)
+        article["card"] = {"file": "chart.png", "alt": "Data <chart>", "width": 1080, "height": 1350, "placement": "body"}
+        self.assertEqual(build_insights.check_article(article, article["slug"] + ".json"), [])
+        html = self.render(article)
+        aside = html.split('<aside', 1)[1].split('</aside>', 1)[0]
+        body = html.split('<div class="story-body insight-body">', 1)[1]
+        self.assertNotIn('<img', aside)
+        self.assertEqual(html.count('<figure class="insight-infographic"'), 1)
+        self.assertLess(body.index('<figure'), body.index('<h2'))
+        self.assertIn('alt="Data &lt;chart&gt;"', body)
+        self.assertIn('width="1080" height="1350" loading="lazy"', body)
+        self.assertIn(' download>Download image</a>', body)
+        article["card"].pop("placement")
+        legacy = self.render(article)
+        self.assertIn('class="insight-card"', legacy.split('<aside', 1)[1].split('</aside>', 1)[0])
+        article["card"]["placement"] = "invalid"
+        self.assertTrue(build_insights.check_article(article, article["slug"] + ".json"))
+
     def test_existing_fixture_still_valid(self):
         self.assertEqual(build_insights.check_article(self.article, "sample-insight.json"), [])
 

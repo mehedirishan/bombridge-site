@@ -114,7 +114,7 @@ a:hover { color:var(--navy); text-decoration:underline; }
 }
 
 /* Header dropdown: opens on click (not hover) so it works on touch screens and keyboards */
-.nav-dd { position:relative; }
+.nav-dd { position:relative; display:flex; flex-direction:column; }
 .nav-dd-toggle {
   display:inline-flex; align-items:center; gap:6px;
   background:none; border:0; padding:0; cursor:pointer;
@@ -461,6 +461,9 @@ a:hover { color:var(--navy); text-decoration:underline; }
 .insight-toc a:hover { color:var(--blue); }
 .insight-card { margin:0; }
 .insight-card img { display:block; max-width:100%; height:auto; border:1px solid var(--line); }
+.insight-body .insight-infographic { margin:var(--s4) 0; max-width:100%; }
+.insight-infographic img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+.insight-infographic figcaption { margin-top:var(--s1); font-size:14px; line-height:1.5; color:var(--ink-soft); }
 .insight-body h2 { margin:var(--s5) 0 var(--s2); max-width:68ch; scroll-margin-top:96px; }
 .insight-body h3 { margin:var(--s4) 0 var(--s1); max-width:68ch; }
 .insight-body > :first-child { margin-top:0; }

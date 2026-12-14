@@ -118,3 +118,56 @@
     });
   }
 })();
+
+(function () {
+  'use strict';
+  if (window.__bomViewsStarted) return;
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var override = local && document.documentElement.getAttribute('data-analytics-endpoint');
+  if (!override && !/^(www\.)?bombridgegroup\.com$/.test(location.hostname)) return;
+  if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  if (!window.crypto || !crypto.randomUUID) return;
+  window.__bomViewsStarted = true;
+  var endpoint = override || 'https://team.bombridgegroup.com/api/analytics/view';
+  var pageId = crypto.randomUUID();
+  var path = location.pathname.replace(/index\.html$/, '');
+  if (!path.endsWith('/')) path += '/';
+  var pageSent = false;
+  function send(event, target) {
+    fetch(endpoint, { method: 'POST', credentials: 'omit', mode: 'cors', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: pageId, path: path, event: event, target: target || '' })
+    }).catch(function () {});
+  }
+  function pageView() {
+    if (document.visibilityState === 'visible' && !pageSent) { pageSent = true; send('page'); }
+  }
+  pageView();
+  if (!window.IntersectionObserver) { document.addEventListener('visibilitychange', pageView); return; }
+  var states = new Map();
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var state = states.get(entry.target);
+      state.visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      schedule(state, entry.target);
+    });
+  }, { threshold: [0, 0.5] });
+  function schedule(state, element) {
+    clearTimeout(state.timer);
+    if (!state.sent && state.visible && document.visibilityState === 'visible') {
+      state.timer = setTimeout(function () {
+        if (state.visible && document.visibilityState === 'visible') {
+          state.sent = true; send('infographic', state.id); observer.unobserve(element);
+        }
+      }, 1000);
+    }
+  }
+  document.querySelectorAll('.insight-infographic img').forEach(function (el, i) {
+    if (i >= 20) return;
+    states.set(el, { id: 'infographic-' + (i + 1), visible: false, sent: false, timer: null });
+    observer.observe(el);
+  });
+  document.addEventListener('visibilitychange', function () {
+    pageView(); states.forEach(function (state, el) { schedule(state, el); });
+  });
+})();

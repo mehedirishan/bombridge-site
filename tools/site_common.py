@@ -150,11 +150,7 @@ def header(depth, stories):
     </a>
     <button class="btn btn--secondary nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <a href="{root}#problem">Problem</a>
-      <a href="{root}#how">How we work</a>
-      <a href="{root}#team">Team</a>
-      <a href="{root}#network">Network</a>
-      <a href="{root}#clients">Clients</a>
+      <a href="{root}">Main page</a>
       <div class="nav-dd">
         <button class="nav-dd-toggle" type="button" aria-expanded="false" aria-controls="nav-stories">Success stories
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 L6 8.5 L10 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>

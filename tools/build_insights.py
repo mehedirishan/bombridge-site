@@ -253,6 +253,8 @@ def check_article(a, name):
                 errors.append(f"{name}.card.file: a .png, .jpg or .webp file name")
             if not is_text(card.get("alt"), 500):
                 errors.append(f"{name}.card.alt: non-empty text")
+            if card.get("placement", "aside") not in ("aside", "body"):
+                errors.append(f"{name}.card.placement: aside or body")
             for key in ("width", "height"):
                 v = card.get(key)
                 if not (isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 10000):
@@ -430,6 +432,14 @@ def build_article(a):
         c = a["card"]
         card_html = (f'\n        <figure class="insight-card"><img src="{root}assets/insights/{a["slug"]}/{E(c["file"])}" '
                      f'alt="{E(c["alt"])}" width="{c["width"]}" height="{c["height"]}" loading="lazy"></figure>')
+    if a.get("card") and a["card"].get("placement") == "body":
+        image_url = f'{root}assets/insights/{a["slug"]}/{E(c["file"])}'
+        infographic = (f'<figure class="insight-infographic"><a href="{image_url}" target="_blank" rel="noopener">'
+                       f'<img src="{image_url}" alt="{E(c["alt"])}" width="{c["width"]}" height="{c["height"]}" loading="lazy"></a>'
+                       f'<figcaption>Article infographic. <a href="{image_url}" download>Download image</a></figcaption></figure>')
+        first_section = next((i for i, part in enumerate(body) if re.match(r"\s*<h2\b", part)), min(1, len(body)))
+        body.insert(first_section, infographic)
+        card_html = ""
     byline = E(a["author"]) + (f", {E(a['author_title'])}" if a.get("author_title") else "")
 
     og_size = (a["card"]["width"], a["card"]["height"]) if a.get("card") else (1200, 630)
