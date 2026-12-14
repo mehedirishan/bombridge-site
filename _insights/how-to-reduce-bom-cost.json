@@ -11,12 +11,13 @@
   "author": "BOM Bridge Group",
   "author_title": null,
   "target_query": "bom cost reduction electronics",
-  "content_hash": "3c5ac8c023d7c40a99febf988459fa50",
+  "content_hash": "933ea2cccf11031200240a1d7f1547ac",
   "card": {
-    "file": "how-to-reduce-bom-cost.png",
-    "alt": "How to reduce BOM cost for electronics made in China: BOM Bridge Group Insights",
-    "width": 1200,
-    "height": 1200
+    "file": "how-to-reduce-bom-cost-linkedin.png",
+    "alt": "Input prices move differently. Recheck the BOM. Euro-area domestic industrial producer prices | December 2025. Sources: Eurostat.",
+    "width": 1080,
+    "height": 1350,
+    "placement": "body"
   },
   "blocks": [
     {
@@ -448,6 +449,18 @@
       "content": [
         {
           "text": "Sources: HM Revenue & Customs, Customs valuation, Method 1: transaction value (GOV.UK); European Commission, DG Taxation and Customs Union, Calculation of customs duties; International Chamber of Commerce, Incoterms rules; European Commission, DG GROW, CE marking: Manufacturers, read December 2026."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Infographic sources: "
+        },
+        {
+          "href": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/4-04022026-bp",
+          "text": "Eurostat: Industrial producer prices down by 0.3% in the euro area and by 0.4% in the EU"
         }
       ]
     },

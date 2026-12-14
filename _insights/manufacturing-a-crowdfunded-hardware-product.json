@@ -11,12 +11,13 @@
   "author": "BOM Bridge Group",
   "author_title": null,
   "target_query": "how to manufacture a crowdfunded hardware product in china",
-  "content_hash": "c597e598004deb31f282136de44d0ae2",
+  "content_hash": "86b6489ce7cf301ea3e682fa4715a6ca",
   "card": {
-    "file": "manufacturing-a-crowdfunded-hardware-product.png",
-    "alt": "How to manufacture a crowdfunded hardware product in China: BOM Bridge Group Insights",
-    "width": 1200,
-    "height": 1200
+    "file": "manufacturing-a-crowdfunded-hardware-product-linkedin.png",
+    "alt": "Before shipping hardware, check the safety evidence Safety Gate notifications, EU and EEA | 2025 | %. Sources: European Commission.",
+    "width": 1080,
+    "height": 1350,
+    "placement": "body"
   },
   "blocks": [
     {
@@ -449,6 +450,18 @@
       "content": [
         {
           "text": "Sources: International Chamber of Commerce (ICC), Incoterms 2020 articles on FCA and FOB and on FCA and EXW; European Commission, CE marking page; European Commission, Taxation and Customs Union, customs formalities for low value consignments; European Commission, Access2Markets, €3 customs duty on low-value e-commerce consignments; China National Intellectual Property Administration (CNIPA), trademark registration for foreign applicants, read December 2026."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Infographic sources: "
+        },
+        {
+          "href": "https://ec.europa.eu/newsroom/know4pol/items/936517/en",
+          "text": "European Commission: European Commission’s 2025 Safety Gate Report shows increased action against dangerous products and stronger consumer protection"
         }
       ]
     },
