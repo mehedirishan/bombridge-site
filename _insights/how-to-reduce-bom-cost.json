@@ -1,0 +1,488 @@
+{
+  "slug": "how-to-reduce-bom-cost",
+  "kind": "guide",
+  "title": "How to reduce BOM cost for electronics made in China",
+  "seo_title": "How to Reduce BOM Cost for Electronics Made in China",
+  "description": "How to reduce BOM cost for electronics made in China: benchmark quotes, count landed cost, negotiate terms and verify the factory before you switch.",
+  "excerpt": "A practical guide to reducing BOM cost for electronics made in China: benchmark your quotes, count the full landed cost, negotiate terms and verify the factory.",
+  "reading_minutes": 8,
+  "date_published": "2026-12-14",
+  "date_modified": "2026-12-14",
+  "author": "BOM Bridge Group",
+  "author_title": null,
+  "target_query": "bom cost reduction electronics",
+  "content_hash": "3c5ac8c023d7c40a99febf988459fa50",
+  "card": {
+    "file": "how-to-reduce-bom-cost.png",
+    "alt": "How to reduce BOM cost for electronics made in China: BOM Bridge Group Insights",
+    "width": 1200,
+    "height": 1200
+  },
+  "blocks": [
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "This guide is for founders, hardware engineers and buyers who want to know how to reduce BOM cost on an electronics product made in China. It covers the quotes you hold, the costs outside the unit price, and the checks that stop a cheaper build becoming a more expensive one."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "After reading, you will be able to benchmark a bill of materials (BOM), compare quotes like for like, agree terms and verify a factory before you move production. The method follows how BOM Bridge Group, a China sourcing service, works: Benchmark, Negotiate and Verify."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Key points"
+        }
+      ]
+    },
+    {
+      "type": "ul",
+      "items": [
+        [
+          {
+            "text": "A lower unit price only reduces BOM cost if the landed cost falls too."
+          }
+        ],
+        [
+          {
+            "text": "HMRC guidance says tooling the importer supplies to help make the imported goods, and transport up to the place of introduction into the UK, count towards UK customs value; check how this applies to your shipments with a customs broker or your adviser."
+          }
+        ],
+        [
+          {
+            "text": "Incoterms rules describe delivery, but price, payment method and transfer of title must still be agreed in the sales contract."
+          }
+        ],
+        [
+          {
+            "text": "Verify the factory and approve samples before you pay any deposit."
+          }
+        ],
+        [
+          {
+            "text": "A cheaper part or factory can affect the evidence behind your product's marking, so check the paperwork before you swap."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Where BOM cost reduction in electronics comes from"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM cost is more than the sum of component prices. It also covers the PCB, assembly, test, packaging and tooling for custom parts. Savings come from line prices, the number of distinct parts, your terms and the cost of getting goods to you."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Design changes, such as a standard part in place of a custom one, can also lower cost, but each must be checked before production."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "text": "Price each line against the wider market and read your quotes on the same basis, at your target volumes.",
+          "title": "Benchmark the BOM"
+        },
+        {
+          "text": "Add freight, duty and any tooling you pay for to the unit price before you compare.",
+          "title": "Count the landed cost"
+        },
+        {
+          "text": "Agree price, payment, tooling and the Incoterms rule in writing. Pay no deposit before the factory is verified.",
+          "title": "Negotiate the terms"
+        },
+        {
+          "text": "Check capacity, quality and continuity in person and approve samples, before and during production.",
+          "title": "Verify the factory"
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Benchmark: what should your product cost, and where do your quotes stand?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Start with the BOM. Every line needs a part number, a quantity per unit and your expected volume, or the factory fills the gaps with its own assumptions."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Then read your quotes side by side, on the same parts, volumes, tooling and delivery basis. Separate tooling, samples and packaging from the unit price."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Look for lines far from the others or quoted by only one source. A benchmark shows where a quote stands against the market, not whether the factory can deliver; that is the Verify step."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group tests quotes against the wider market. The first step is a 48-hour zero-risk benchmark: you send your BOM or CAD files, current quotes if you have them, and target volumes. The benchmark read is free, and you can "
+        },
+        {
+          "href": "/#connect",
+          "text": "send your files for the benchmark"
+        },
+        {
+          "text": " at any point."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Which costs sit outside the factory's unit price?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "A quote's unit price is rarely the full cost. Freight, customs duty and tooling can sit outside it and raise your landed cost even when the unit price falls."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Guidance from "
+        },
+        {
+          "href": "https://www.gov.uk/guidance/customs-valuation/method-1-transaction-value",
+          "text": "HM Revenue & Customs"
+        },
+        {
+          "text": " says that, under UK customs valuation, assists are items supplied to help make the imported goods, such as tools, moulds, dies or processing machinery. Tooling supplied by the importer therefore counts towards the customs value. So do transport costs, including loading and handling, up to the place of introduction into the UK."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "For the EU, the "
+        },
+        {
+          "href": "https://taxation-customs.ec.europa.eu/customs/common-customs-tariff-cct/calculation-customs-duties_en",
+          "text": "European Commission"
+        },
+        {
+          "text": " says customs duty is normally a percentage of the customs value, and the transaction value is the main method for determining it. How tooling and freight are treated for your shipments is a customs point to check with a customs broker or your adviser."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Negotiate: what do you agree on price, terms, tooling and payment?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Agree these points in writing, not only the unit price:"
+        }
+      ]
+    },
+    {
+      "type": "ul",
+      "items": [
+        [
+          {
+            "text": "Unit price at each volume break, and what would trigger a change."
+          }
+        ],
+        [
+          {
+            "text": "Minimum order quantity (MOQ), per part or per order."
+          }
+        ],
+        [
+          {
+            "text": "Tooling: who pays, who owns the moulds and where they are kept."
+          }
+        ],
+        [
+          {
+            "text": "Payment: the deposit, the balance and the milestones they are tied to."
+          }
+        ],
+        [
+          {
+            "text": "Delivery basis: which Incoterms rule the price is quoted on."
+          }
+        ],
+        [
+          {
+            "text": "Change control: how any substitution of parts is approved."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Put every quote on the same Incoterms rule before you compare. The "
+        },
+        {
+          "href": "https://iccwbo.org/business-solutions/incoterms-rules/incoterms-2020/",
+          "text": "International Chamber of Commerce"
+        },
+        {
+          "text": " says these rules are a set of eleven three-letter trade terms and are not a contract of sale: price, payment method and transfer of title must be agreed separately in the sales contract. Which rule suits your shipments is a point for a customs broker or your adviser."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "A factory usually asks for a deposit because it buys materials before it is paid in full. Pay none until the factory has passed the Verify step and you have approved samples. Check that the invoice and bank account are in the verified company's name; a late change of bank details is a warning sign. Whether a contract clause protects you is a point for your own lawyer."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group negotiates terms face to face at the factory, in Mandarin. Projects are led from Europe by an English and Chinese speaker. The service is built on an established sourcing house on the ground in China, with 12 regional sourcing hubs across Tier 1 to 3 manufacturing clusters. Pricing is flexible, success-fee based or upfront, and commercial terms are scoped per engagement."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Verify: how do you check the factory, quality and capacity?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "A lower price only holds if the factory can deliver to standard, at volume, for as long as you need. Visit the factory and review its capacity before the order, approve samples before any deposit or mass production, check quality during production and before goods leave, and line up a second source before you depend on one factory."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "A cheaper part on the BOM only saves money if the factory fits that part in every batch."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "BOM Bridge Group checks capacity, quality and continuity in person, and helps protect IP and continuity, with a backup supplier lined up. The work ends with a clear decision: a shortlist with negotiated terms and quantified savings. In a published case, "
+        },
+        {
+          "href": "/success-stories/ai-education-device/",
+          "text": "an AI education device for a European startup"
+        },
+        {
+          "text": ", quotes came from more than ten factories, eight were visited and four shortlisted, and a new professional design cost around €12k. The unit cost fell from €70 to €40 (43% less), the result of that project and not a promise for yours."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "What compliance paperwork must exist before a cheaper part or factory is swapped in?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Cutting cost often means changing a component, a material or the factory. Each change can affect the test reports and technical documents behind the product's marking, so check whether the existing documents still apply before production."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "content": [
+        {
+          "text": "For CE-marked products, the "
+        },
+        {
+          "href": "https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking/manufacturers_en",
+          "text": "European Commission"
+        },
+        {
+          "text": " says it is the manufacturer's responsibility to carry out the conformity assessment. Do not assume the manufacturer is the factory: who counts as the manufacturer for your product, including whether it is your own company, is a legal point to check with your own lawyer before any swap."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Keep every change in writing: what was replaced, why, and which documents were reviewed."
+        }
+      ]
+    },
+    {
+      "type": "h2",
+      "content": [
+        {
+          "text": "Common questions"
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "Where should I start to reduce BOM cost on an electronics product?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Start with the BOM: every line needs a part number, a quantity per unit and your target volume. Then read your quotes on the same basis and look for lines quoted by one source or far from the others."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "Does a lower unit price always mean a lower landed cost?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "No. Freight, duty and tooling can sit outside the unit price. HMRC guidance says UK customs value includes transport up to the place of introduction into the UK and tooling the importer supplies to help make the goods. Check how that applies to you with a customs broker or your adviser."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "Can I switch to a cheaper component without new compliance work?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Not without checking first. For CE-marked products, the European Commission says the manufacturer is responsible for carrying out the conformity assessment. Do not assume that is the factory: ask your own lawyer who counts as the manufacturer for your product and whether the change affects that assessment."
+        }
+      ]
+    },
+    {
+      "type": "h3",
+      "content": [
+        {
+          "text": "What do I need to send for the 48-hour benchmark?"
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Send your BOM or CAD files, current quotes if you have them, and target volumes. BOM Bridge Group tests the quotes against the wider market, and the benchmark read is free."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "Sources: HM Revenue & Customs, Customs valuation, Method 1: transaction value (GOV.UK); European Commission, DG Taxation and Customs Union, Calculation of customs duties; International Chamber of Commerce, Incoterms rules; European Commission, DG GROW, CE marking: Manufacturers, read December 2026."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "content": [
+        {
+          "text": "To see where your BOM cost stands, send your BOM or CAD files, current quotes if you have them, and target volumes. The benchmark read is free. "
+        },
+        {
+          "href": "/#connect",
+          "text": "Get your 48-hour benchmark"
+        },
+        {
+          "text": "."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Where should I start to reduce BOM cost on an electronics product?",
+      "a": "Start with the BOM: every line needs a part number, a quantity per unit and your target volume. Then read your quotes on the same basis and look for lines quoted by one source or far from the others."
+    },
+    {
+      "q": "Does a lower unit price always mean a lower landed cost?",
+      "a": "No. Freight, duty and tooling can sit outside the unit price. HMRC guidance says UK customs value includes transport up to the place of introduction into the UK and tooling the importer supplies to help make the goods. Check how that applies to you with a customs broker or your adviser."
+    },
+    {
+      "q": "Can I switch to a cheaper component without new compliance work?",
+      "a": "Not without checking first. For CE-marked products, the European Commission says the manufacturer is responsible for carrying out the conformity assessment. Do not assume that is the factory: ask your own lawyer who counts as the manufacturer for your product and whether the change affects that assessment."
+    },
+    {
+      "q": "What do I need to send for the 48-hour benchmark?",
+      "a": "Send your BOM or CAD files, current quotes if you have them, and target volumes. BOM Bridge Group tests the quotes against the wider market, and the benchmark read is free."
+    }
+  ]
+}

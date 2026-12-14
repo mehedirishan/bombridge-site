@@ -24,4 +24,5 @@ Contact: pedro@bombridgegroup.com
 ## Insights
 
 - [Insights](https://bombridgegroup.com/insights/): Practical guides to sourcing and manufacturing hardware in China.
+- [How to reduce BOM cost for electronics made in China](https://bombridgegroup.com/insights/how-to-reduce-bom-cost/): How to reduce BOM cost for electronics made in China: benchmark quotes, count landed cost, negotiate terms and verify the factory before you switch.
 - [How to manufacture a crowdfunded hardware product in China](https://bombridgegroup.com/insights/manufacturing-a-crowdfunded-hardware-product/): How to manufacture a crowdfunded hardware product in China: benchmark the cost, negotiate tooling and payment, check EU rules and verify the factory.
